@@ -24,10 +24,11 @@ import { makeKit } from './shapes.js';
 import { buildIsland } from './island.js';
 import { animate } from './cast.js';
 import { makeBird, follow } from './flight.js';
-import { groundY, STOPS, SLIDE, TOP, SURFACE, WOOD_X, POND, PADS, UPDRAFT_X, CLIFF, BANK, FALLS, wet, padAt, standFor } from './ground.js';
+import { groundY, setSeaLevel, STOPS, SLIDE, TOP, SURFACE, WOOD_X, POND, PADS, UPDRAFT_X, CLIFF, BANK, FALLS, wet, padAt, standFor } from './ground.js';
 import { rideAt, RIDE_SECONDS } from './ride.js';
 import { TUNNEL_WORLD, UNDER, tunnelFloor, ROOMS, LINKS, PANTRY, pantryFloor } from './under.js';
 import { installNight } from './night.js';
+import { installDiscover } from './discover.js';
 import { installFun } from './fun.js';
 import { installTalk } from './talk.js';
 import { makeSpeech } from './speech.js';
@@ -55,6 +56,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who = '', fade = (mid) => mid() } = {}) {
   const stage = createStage(canvas);
   const kit = makeKit(bake);
+  setSeaLevel(-1.15);
   const island = buildIsland(kit);
   stage.scene.add(island.world);
   const { cast, byName } = island;
@@ -156,7 +158,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
 
   function approach(name) {
     const map = things();
-    if (busy || !map[name]) return;
+    if (busy || !map[name] || !map[name].visible) return;
     pending = name;
     oona.goTo(standFor(name, map[name].userData.stop, oona.s.x));
   }
@@ -164,6 +166,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
   function nearest(range = 2.4) {
     let best = null, d = range;
     for (const [name, o] of Object.entries(things())) {
+      if (!o.visible) continue;
       if (name.startsWith('dandelion') && blown[+name.split('-')[1]]) continue;
       if (name.startsWith('mushroom') && o.userData.lit) continue;
       const dd = Math.abs(o.userData.stop - oona.s.x);
@@ -650,7 +653,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
 
   // ---- input: touch and mouse ------------------------------------------------------
   attachPointer(canvas, camera, {
-    pickables: () => (talk?.active() ? talk.pickables() : where === 'under' ? island.underThings.filter((o) => o.userData.room === room).concat(cast.baba.root, cast.oona.root) : island.things.concat(cast.oona.root)),
+    pickables: () => (discover?.active() ? discover.pickables() : talk?.active() ? talk.pickables() : where === 'under' ? island.underThings.filter((o) => o.userData.room === room).concat(cast.baba.root, cast.oona.root) : island.things.filter(o => o.visible).concat(cast.oona.root)),
     onTap: (root) => {
       sound.unlock(); lastInput = performance.now();
       const name = root.userData.pick;
@@ -683,7 +686,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
   const aimNow = () => aimFor(camera, oona.s.x, oona.s.y, oona.s.facing, oona.s.mode === 'fly' && where === 'island', oona.s.mode === 'dive', where === 'under' ? (travelling ? [-30, 30] : [ROOMS[room].lo - 3, ROOMS[room].hi + 3]) : null);
   // Through a door the camera jumps rather than drifts.
   function snapCamera() {
-    const tc = talk?.camera();
+    const tc = discover?.camera() || talk?.camera();
     const a = tc || aimNow();
     camZ = tc ? tc.z : CAM_Z;
     placeCamera(camera, a.x, a.y, camZ);
@@ -701,6 +704,9 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
     get daylight() { return night.k; },
     set where(v) { where = v; }, set room(v) { room = v; },
     fade, moment, snapCamera: () => snapCamera(), nap: () => nap(),
+    friendAction: (name) => act(name),
+    cancelPending: () => { pending = null; held.left = held.right = held.up = held.down = false; },
+    otherHoldsBaba: () => !!riding || babaSliding || !!fun.holdsBaba?.() || !!talk.holdsBaba?.(),
     met: (who) => st.met.includes(who),
     frogIdle: () => frog.t < 0,
     peeking: () => peekT >= 0,
@@ -708,7 +714,8 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
   const night = installNight(extraCtx);
   const fun = installFun(extraCtx);
   const talk = installTalk(extraCtx);
-  const extras = [talk, night, fun];
+  const discover = installDiscover(extraCtx);
+  const extras = [discover, talk, night, fun];
   const holdsOona = () => extras.some((x) => x.holdsOona?.());
   const holdsBaba = () => extras.some((x) => x.holdsBaba?.());
 
@@ -751,6 +758,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
     speech.pump();
     for (const x of extras) x.update?.(t, dt, now);
     for (const ev of (riding || holdsOona()) ? [] : oona.step(dt)) {
+      discover.react(ev);
       if (ev === 'landed') sound.land();
       if (ev === 'slid') slid();
       if (ev === 'splash' || ev === 'wade') { sound.splash(); if (oona.s.x > 30 && oona.s.x < 81) once('swim', { auto: ev === 'wade' }); }
@@ -1248,7 +1256,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
 
     // The camera after her, and the sky after the camera.
     // Sitting down to talk, the camera comes in close to the two of them.
-    const tc = talk.camera();
+    const tc = discover.camera() || talk.camera();
     const aim = tc || aimNow();
     const kx = Math.min(1, dt * (tc ? 1.6 : oona.s.mode === 'slide' ? 5 : 2.6)), ky = Math.min(1, dt * (tc ? 1.6 : 2.2));
     camZ += ((tc ? tc.z : CAM_Z) - camZ) * Math.min(1, dt * 1.4);
@@ -1265,6 +1273,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
 
   return {
     sound, voice, snapshot,
+    advanceTime: (ms) => stage.advanceTime(ms),
     toggleMute() { sound.toggleMute(); voice.setMuted(sound.muted); },
     begin() {
       sound.unlock();
@@ -1273,7 +1282,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
     },
     // For the playtest and for poking at it from the console.
     speechLog: () => speechLog.slice(),
-    extras: () => ({ night: night.state(), fun: fun.state(), talk: talk.state() }),
+    extras: () => ({ night: night.state(), fun: fun.state(), talk: talk.state(), discovery: discover.state() }),
     talk: (name) => talk.start(name),
     pick: (i) => talk.pick(i),
     thingOnPage: (i) => talk.thingOnPage(i),
@@ -1285,7 +1294,7 @@ export function start(canvas, badgesEl, { log = () => {}, moment = () => {}, who
     approach,
     // Where on the page a thing is (for the playtest to click it).
     screenOf(name) {
-      const o = island.underByName[name] || byName[name] || island.things.find((q) => q.userData.pick === name);
+      const o = island.underByName[name] || byName[name] || island.things.find((q) => q.userData.pick === name) || discover.pickables().find(q => q.userData.pick === name);
       const r = canvas.getBoundingClientRect();
       const glow = o.userData.glow || o;
       const v = glow.getWorldPosition(new THREE.Vector3()).project(camera);

@@ -7,6 +7,12 @@
 
 // In the island's own order, west to east.
 export const BADGES = [
+  { key: 'ad-echo', emoji: '🎵' },
+  { key: 'ad-moss', emoji: '🌿' },
+  { key: 'ad-picnic', emoji: '☘️' },
+  { key: 'pool-look', emoji: '🔎' },
+  { key: 'pool-patience', emoji: '🦐' },
+  { key: 'tide-cave', emoji: '🐚' },
   { key: 'wind', emoji: '🪁' },        // rode the wind up the seabird cliffs
   { key: 'splash', emoji: '🦦' },      // a cannonball into the water, like Marvin
   { key: 'pads', emoji: '🐸' },        // bounced on the lily pads

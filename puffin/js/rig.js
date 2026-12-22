@@ -130,7 +130,13 @@ export function createStage(canvas) {
     }
     renderer.render(scene, camera);
   });
-  return { renderer, scene, camera, onFrame: (cb) => frameCbs.push(cb) };
+  return { renderer, scene, camera, onFrame: (cb) => frameCbs.push(cb),
+    advanceTime(ms) {
+      const n = Math.max(1, Math.ceil(ms / (1000 / 60)));
+      for (let i = 0; i < n; i++) for (const cb of frameCbs) cb((performance.now() + i * ms / n) / 1000, ms / n / 1000);
+      renderer.render(scene, camera);
+    },
+  };
 }
 
 // A finger, or a mouse. Down on a named thing and up again without wandering

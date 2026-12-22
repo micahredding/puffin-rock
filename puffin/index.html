@@ -124,6 +124,8 @@
   }
   const game = start(document.getElementById('game'), document.getElementById('badges'), { log, moment, who, fade });
   window._puffin = game;
+  window.advanceTime = (ms) => game.advanceTime(ms);
+  window.render_game_to_text = () => JSON.stringify({ coordinates: 'world x increases east, y up', ...game.state(), ...game.extras() });
 
   // One tap to begin: it unlocks the sound and the voice, and the narrator
   // says hello. The tap is also what lets iOS play the recorded clips.

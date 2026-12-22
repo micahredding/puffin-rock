@@ -36,7 +36,7 @@ export const TOP = 3.2;           // the top of the rocks
 export const SLIDE = { x0: 26.6, x1: 37 };
 export const BEACH = -0.7;        // sand height at the bottom of the slide
 export const SEA_X = 40.5;        // where the sand starts down under the water
-export const SURFACE = BEACH - 0.45; // the sea's level
+export let SURFACE = BEACH - 0.45; // the sea's level
 export const POND = -0.3;         // the pond's level, higher than the sea's
 export const CLIFF = 3.6;         // the clifftop
 export const UPDRAFT_X = -96;     // west of here the wind comes up the cliff
@@ -165,3 +165,6 @@ export function standFor(name, stopX, fromX) {
   const gap = /^(dandelion|crab|anemone|bernie|dig)/.test(name) ? 0.9 : 1.35;
   return Math.min(X_MAX, Math.max(X_MIN, stopX + side * gap));
 }
+
+// Live sea level; ponds and rock pools retain their own water.
+export function setSeaLevel(level) { SURFACE = Math.max(-2.35, Math.min(BEACH - 0.45, level)); }

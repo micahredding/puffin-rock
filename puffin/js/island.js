@@ -299,6 +299,7 @@ export function buildIsland(kit) {
   sea.add(kit.mesh(water(wave), C.sea, { layer: 0.8 }));
   sea.add(kit.mesh(water((x) => wave(x) - 0.9), C.seaDeep, { z: 0.01, layer: 0.8 }));
   sea.add(kit.mesh(water((x) => wave(x) - 2.1), 0x5f8f90, { z: 0.012, layer: 0.8 }));
+  const tideMeshes = sea.children.slice();
   // Rocks and seaweed on the sea floor. The weed sways (game.js), each strand
   // on a pivot at its root.
   const rw = paint.rng(57);
@@ -377,6 +378,15 @@ export function buildIsland(kit) {
   // A skin of water IN FRONT, faint: whoever is under the sea is seen
   // through it, tinted the colour of the sea.
   sea.add(kit.mesh(water(wave), C.sea, { z: 0.35, layer: 0.8, opacity: 0.22 }));
+  tideMeshes.push(sea.children[sea.children.length - 1]);
+  for (const m of tideMeshes) m.userData.live = true;
+  function refreshTide() {
+    [0.06, 0, -0.9, -2.1, 0].forEach((offset, i) => {
+      const m = tideMeshes[i];
+      m.geometry.dispose();
+      m.geometry = new THREE.ShapeGeometry(water((x) => wave(x) + offset));
+    });
+  }
   sea.position.z = 0.8;
   world.add(sea);
   // Shells and a starfish on the sand.
@@ -548,7 +558,7 @@ export function buildIsland(kit) {
   for (const c of [...Object.values(cast), ...rabbits, ...gannets, ...kittiwakes, ...jellies, ...neighbours]) settle(c);
   const byName = Object.fromEntries(things.map((o) => [o.userData.pick, o]));
   things.push(cast.baba.root);
-  return { neighbours, dunes, whale, kelp, jellies, byName, underByName, underThings, under, rabbits, warren, world, stage, sky, clouds, fish, weed, bubbles, mushrooms: wood.mushrooms, stars: wood.stars, pads: west.pads, anemone: east.anemone, spout: east.spout, gannets, kittiwakes, burrow, door, dandelions, egg, babaEgg, cast, seeds, things };
+  return { refreshTide, tideMeshes, neighbours, dunes, whale, kelp, jellies, byName, underByName, underThings, under, rabbits, warren, world, stage, sky, clouds, fish, weed, bubbles, mushrooms: wood.mushrooms, stars: wood.stars, pads: west.pads, anemone: east.anemone, spout: east.spout, gannets, kittiwakes, burrow, door, dandelions, egg, babaEgg, cast, seeds, things };
 }
 
 function smooth01(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }

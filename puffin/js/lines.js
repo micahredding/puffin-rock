@@ -21,6 +21,27 @@
 import { talkLines } from './talks.js';
 
 export const LINES = {
+  "ad-echo-start": {"who": "baba", "text": "Oona! What is that funny croaking? Let us find the frog at the pond!"},
+  "ad-echo-find": {"who": "oona", "text": "There you are, little frog! Baba, can you croak too? Let us take our funny sound home."},
+  "ad-echo-home": {"who": "narrator", "text": "Croak, croak! Oona and Baba brought a little pond song home. What a lovely adventure."},
+  "ad-moss-start": {"who": "mossy", "text": "Oona! I found a lovely glow in the wood. Follow the pink shell to the mushrooms!"},
+  "ad-moss-find": {"who": "oona", "text": "Look at the soft lights! Let us go back and tell Mossy what we found."},
+  "ad-moss-home": {"who": "mossy", "text": "You found my favourite spot! Next time, we can sit there together."},
+  "ad-picnic-start": {"who": "may", "text": "Shall we have a little picnic? Find the green shell in the meadow. There is a cosy spot to explore!"},
+  "ad-picnic-find": {"who": "oona", "text": "Soft grass, clover, and a lovely view! Let us tell May we found a place."},
+  "ad-picnic-home": {"who": "may", "text": "Here you are! Sit with me a moment. Everything is nicer with friends."},
+  "tide-out": {"who": "narrator", "text": "The tide is going out. More of the sandy shore will appear. Shall we look for the little sea cave?"},
+  "tide-in": {"who": "narrator", "text": "The tide is coming in. Oona and Baba can float together over the sandy shore."},
+  "pool-welcome": {"who": "narrator", "text": "A tiny world in a rock pool. Tap a creature, or wait quietly and see who comes out."},
+  "pool-crab": {"who": "oona", "text": "Sideways, sideways! There goes the little crab!"},
+  "pool-anemone": {"who": "narrator", "text": "The anemone has closed up. Let us give it a quiet moment to open again."},
+  "pool-shrimp": {"who": "oona", "text": "Hello, tiny shrimp! I can see your little legs!"},
+  "pool-quiet": {"who": "narrator", "text": "Oona waited quietly. And a little shrimp came out to explore."},
+  "cave-welcome": {"who": "narrator", "text": "A little cave beside the sandy shore. Oona and Baba can listen to the sea together. Tap the shell!"},
+  "cave-echo": {"who": "baba", "text": "Hello! Hello! Hee hee!"},
+  "baba-pebble": {"who": "baba", "text": "Oona! A pebble! For you!"},
+  "baba-crab": {"who": "baba", "text": "Oona! Look! A little crab!"},
+
   // Arriving.
   'hello':        { who: 'narrator', text: 'This is Puffin Rock. And this is Oona, and her little brother, Baba.' },
   'hello-again':  { who: 'narrator', text: 'Good morning, Puffin Rock! Oona and Baba are ready for an adventure.' },
